@@ -1,0 +1,5 @@
+# GPU 30764679 (port 6473), restarted 21:28 after the stdin bug
+PUSH_T=prox0.38 SMOKE_SUFFIX=_late2 smoke
+CONDS=push SEED0=1004 EVAL_BATCHES=4 base chunk base36_chunk_s1004
+PUSH_T=prox0.38 CONDS=push EVAL_BATCHES=2 SEED0=1001 eval chunk rec_late_s1001
+PUSH_T=prox0.38 CONDS=push EVAL_BATCHES=3 SEED0=1000 base chunk base_late

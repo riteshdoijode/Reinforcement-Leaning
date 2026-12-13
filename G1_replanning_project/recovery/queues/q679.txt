@@ -1,0 +1,4 @@
+# GPU 30764679 (port 6473), after the extra recovery seeds
+PUSH_T=prox0.38 SMOKE_SUFFIX=_late smoke
+CONDS=push SEED0=1004 EVAL_BATCHES=4 base chunk base36_chunk_s1004
+PUSH_T=prox0.38 SMOKE_SUFFIX=_late2 smoke

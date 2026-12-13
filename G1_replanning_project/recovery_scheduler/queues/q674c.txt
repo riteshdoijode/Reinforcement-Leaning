@@ -1,0 +1,3 @@
+# 674: test D on moved seeds 1000-1007, then a second 5-robot video of A (seed 1001)
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval qsched qsD train_D/qtable.npz
+VIDEO_ENVS=5 FILM_ENVS=0,1,2,3,4 VIDEO_BATCHES=1 SEED0=1001 svideo qsA_video1001 train_A/qtable.npz

@@ -1,0 +1,5 @@
+# GPU 30764671 (port 6481; free after the other session's chain ended 01:13): NVIDIA default + recovery re-run tonight
+# on the test seeds (how much the baseline varies between nights), then a 5-robot video of scheduler A on seed 1001
+CONDS=push EVAL_BATCHES=8 SEED0=1000 eval chunk rerun_rec_chunk
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainA_*.log
+VIDEO_ENVS=5 FILM_ENVS=0,1,2,3,4 VIDEO_BATCHES=1 SEED0=1001 svideo qsA_video1001 train_A/qtable.npz

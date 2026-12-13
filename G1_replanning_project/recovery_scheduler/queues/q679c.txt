@@ -1,0 +1,4 @@
+# 679: 5-robot video of A (seed 1000, all 5 filmed), then box-not-moved test of E
+VIDEO_ENVS=5 FILM_ENVS=0,1,2,3,4 VIDEO_BATCHES=1 SEED0=1000 svideo qsA_video train_A/qtable.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainE_*.log
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsE_nom train_E/qtable.npz

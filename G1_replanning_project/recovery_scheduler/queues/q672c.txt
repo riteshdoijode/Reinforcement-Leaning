@@ -1,0 +1,3 @@
+# 672: test B on moved seeds 1000-1007 once its training ends
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainB_*.log
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval qsched qsB train_B/qtable.npz

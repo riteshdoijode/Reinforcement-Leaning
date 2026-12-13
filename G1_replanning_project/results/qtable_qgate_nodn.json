@@ -1,0 +1,29 @@
+{
+  "bins": {
+    "dn_edges": [
+      0.325503466440224,
+      0.9059670333997218,
+      1.5901073856695798
+    ],
+    "dn_high": 0.9059670333997218,
+    "hand_edges": [
+      0.3,
+      0.7
+    ],
+    "age_edges": [
+      8,
+      24
+    ],
+    "use_dn": false
+  },
+  "qcfg": {
+    "alpha": 0.1,
+    "gamma_step": 0.9995,
+    "eps_start": 0.05,
+    "eps_end": 0.01,
+    "eps_episodes": 100,
+    "q_init": 0.0,
+    "q_init_switch": -1.0
+  },
+  "episodes": 120
+}

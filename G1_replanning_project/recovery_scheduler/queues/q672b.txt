@@ -1,0 +1,3 @@
+# GPU 30764672: after training B finishes, its scheduler on the held-out moved-box seeds 1000-1007 (40 episodes)
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainB_*.log
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval qsched qsB train_B/qtable.npz

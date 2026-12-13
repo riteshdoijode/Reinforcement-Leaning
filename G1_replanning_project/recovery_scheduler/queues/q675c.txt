@@ -1,0 +1,3 @@
+# 675: test E on moved seeds 1000-1003 once its training ends (1004-1007 on 670)
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainE_*.log
+CONDS=push EVAL_BATCHES=4 SEED0=1000 seval qsched qsE train_E/qtable.npz

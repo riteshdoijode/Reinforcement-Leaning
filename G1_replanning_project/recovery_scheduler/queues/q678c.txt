@@ -1,0 +1,3 @@
+# 678: box-not-moved tests of C and D
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsC_nom train_C/qtable.npz
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsD_nom train_D/qtable.npz

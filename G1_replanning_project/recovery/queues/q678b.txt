@@ -1,0 +1,2 @@
+# GPU 30764678 (port 6472), after the no-recovery video
+CONDS=nominal,push EVAL_BATCHES=4 eval keeponly rec_keeponly

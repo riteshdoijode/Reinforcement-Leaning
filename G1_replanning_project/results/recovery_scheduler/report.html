@@ -1,0 +1,138 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Box-moved recovery and re-plan interval scheduler: Isaac Lab Arena G1 results</title>
+<style>
+@page { size: A4; margin: 17mm 19mm 17mm 19mm; }
+body { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; font-size: 10.2pt; color: #000; line-height: 1.28; }
+h1 { font-size: 19pt; font-weight: bold; margin: 0 0 6pt 0; line-height: 1.15; }
+h2 { font-size: 14pt; color: #1f3864; margin: 16pt 0 6pt 0; }
+h3 { font-size: 11pt; margin: 10pt 0 3pt 0; }
+p { margin: 3pt 0 5pt 0; }
+ul { margin: 2pt 0 4pt 0; padding-left: 16pt; }
+li { margin: 1.2pt 0; }
+ol li { margin: 3pt 0; }
+.cap { font-weight: bold; margin: 10pt 0 3pt 0; }
+table { border-collapse: collapse; font-size: 8.6pt; margin: 2pt 0 2pt 0; }
+th, td { border: 1px solid #a6a6a6; padding: 2pt 5pt; }
+th { background: #d9e2f3; text-align: left; }
+td.n, th.n { text-align: right; }
+tr.sum td { border-top: 1.6px solid #666; }
+.note { font-style: italic; font-size: 8pt; margin: 1pt 0 8pt 0; }
+.fig { margin: 8pt 0 2pt 0; text-align: center; }
+.fig img { width: 100%; }
+.figcap { font-style: italic; font-size: 8.4pt; margin: 2pt 0 10pt 0; }
+.keep { break-inside: avoid; }
+.pb { break-before: page; }
+code { font-family: "Liberation Mono", monospace; font-size: 8.6pt; }
+</style></head><body>
+<h1>Box-Moved Recovery and Re-plan Interval (h) Scheduler: Isaac Lab Arena G1 Simulation Results</h1>
+<p><b>Summary.</b> When the 1 kg box is moved 15 cm during the approach, NVIDIA's default GR00T delivers 0.0%
+(0/40). Adding our recovery step (back up, sidestep, fresh GR00T plan) raises this to 82.5% within 36 s
+(66/80; 71.3% within 30 s). The learned Q-learning scheduler on top (mean of 6 seeds: 64.6%) does not
+improve on it, and is no better than the untrained fixed whole-plan setting h50 (75.0%).</p>
+
+<h2>1. Simulation Setup</h2>
+<h3>1.1 Environment, robot and policy</h3>
+<ul>
+<li><b>Simulator:</b> Isaac Lab Arena release/0.3.1 (Isaac Sim 6.x, Isaac Lab 3.0); physics 200 Hz, control 50 Hz (1 step = 20 ms)</li>
+<li><b>Robot:</b> Unitree G1 humanoid, whole-body-control embodiment (<code>g1_wbc_joint</code>): 50-dim action = 43 joint targets + walking command (forward speed, sideways speed, turn rate) + base height + torso roll/pitch/yaw</li>
+<li><b>Task:</b> <code>galileo_g1_locomanip_pick_and_place</code>, <code>brown_box</code>: walk to a shelf, pick up the box, carry it to a bin; box mass set to 1.0 kg (G1 EDU payload 3 kg)</li>
+<li><b>VLA policy:</b> GR00T N1.6 3B, <code>nvidia/GN1x-Tuned-Arena-G1-Loco-Manipulation@gn1_6</code> (frozen, action chunk of 50 steps = 1 s), served over ZMQ</li>
+<li><b>Computing resources:</b> NYU Langone UltraViolet cluster, 1× NVIDIA L40S (46 GB) per run (gl40s nodes, pre-booked 24 h Slurm holds); Singularity container; GR00T and rendering on the GPU, physics on the CPU; 5 robots (parallel environments) per batch</li>
+<li><b>Query latency:</b> about 100–130 ms per GR00T query with 5 robots (calibration median 101 ms); higher wall-clock latency when two runs shared a node does not change the simulated timing</li>
+<li><b>Episode maximum length:</b> standard 30 s (1,500 steps), raised to 36 s (1,800 steps) because the recovery costs about 3 s; success is reported within both</li>
+</ul>
+<h3>1.2 What the recovery step does</h3>
+<ul>
+<li><b>Detect:</b> the box is more than 5 cm from where it was at 0.4 s while both wrists are more than 36 cm from that spot (so the robot's own grasp never counts). Box and robot positions are read from the simulator.</li>
+<li><b>Re-align:</b> back up if the robot is more than 3 cm past its start line, then walk (with the robot's own walking-velocity command) to its start pose shifted by the box's displacement; arms return to GR00T's step-0 posture.</li>
+<li><b>Hand back:</b> stand still 0.5 s, drop GR00T's buffered chunk and continue with a fresh plan from the current camera image. GR00T is not retrained.</li>
+</ul>
+<h3>1.3 What the scheduler does</h3>
+<ul>
+<li><b>Action:</b> h ∈ {8, 16, 50}: run h steps of each GR00T plan, then switch to the newest plan. h50 = use the plan until it runs out (no early switch).</li>
+<li><b>Timing:</b> GR00T is queried every 8 steps and each new plan arrives 6 steps (120 ms) late, as on a real robot, so the first 6 actions of a plan are already stale (about 40 of its 50 steps remain usable). NVIDIA's default instead pauses the simulation while GR00T computes.</li>
+<li><b>Scope:</b> the scheduler acts only while the robot approaches the box. After the box is lifted it always uses h50 (always-switch lifted 15/15 but delivered 0/15 in earlier tests). While the recovery is driving it neither decides nor learns (the open decision is discarded).</li>
+<li><b>Excluded:</b> h1 and h4, because a GR00T plan takes about 6 steps to compute.</li>
+</ul>
+<h3>1.4 Q-learning</h3>
+<ul>
+<li><b>Algorithm:</b> Semi-Markov tabular Q-learning: Q(s,a) ← Q(s,a) + α·(R_seg + γ^τ·max_a′ Q(s′,a′) − Q(s,a)), where τ = number of steps until the next decision and R_seg = discounted reward collected during the segment; the last decision before the lift collects reward until the episode ends</li>
+<li><b>States:</b> 36 = 4 (plan difference d_n) × 3 (walking speed) × 3 (time since GR00T took control)</li>
+<li><b>Plan difference d_n:</b> RMS of the normalised difference between the new plan and the running plan over their overlap (up to 16 steps; arm joints, walking command, base height). Bins at the no-disturbance 50th / 90th / 99th percentiles (0.33 / 0.91 / 1.59).</li>
+<li><b>Walking speed:</b> GR00T's last walking command / 0.3 m/s: standing (&lt; 0.3), slow, walking (≥ 0.7). <b>Time:</b> &lt; 1 s, 1–3 s, ≥ 3 s since the start or the hand-back. The scheduler never sees the box.</li>
+<li><b>Reward:</b> +10 delivered, +2 box lifted, −2 timeout, −3 dropped, −10 fall, −0.001 per step, −0.01 × action jerk per step, −0.05 per chosen switch</li>
+<li><b>Hyperparameters:</b> α = 0.1, γ = 0.9995 per step, ε-greedy 0.3 → 0.05 (linear over 100 episodes), Q initialised to 0, unvisited states use h50</li>
+<li><b>Training:</b> moved-box episodes only; 6 seeds (A–F): 120 episodes for A–D, 100 for E and F (stopped early to finish overnight); evaluation uses the greedy policy (no exploration, no learning)</li>
+</ul>
+<h3>1.5 Perturbation conditions</h3>
+<p>Without a disturbance NVIDIA's default delivers most boxes (18/20 within 36 s), so the box is moved artificially.</p>
+<ul>
+<li><b>Move:</b> once per episode at 0.5 s (step 25, while the robot starts walking), the 1 kg box is teleported 15 cm sideways (−y) (<code>--push_mode teleport --teleport_dist 0.15 --push_direction=-y --trigger time --push_time_step 25 --box_mass 1.0</code>)</li>
+<li><b>Conditions:</b> box moved (all training; main test) / box not moved (check that nothing breaks in the normal case)</li>
+</ul>
+<h3>1.6 Train / test split</h3>
+<ul>
+<li><b>Training:</b> seeds 5000+, 6000+, 7000+, 8000+, 9000+, 10000+ (one seed per batch of 5 robots), never used for testing</li>
+<li><b>Test:</b> seeds 1000–1007 × 5 robots = 40 moved-box episodes per method; seeds 1000–1003 × 5 = 20 box-not-moved episodes</li>
+<li><b>Methods compared:</b> NVIDIA default; default + recovery (two nights, 2026-12-09 and a re-run on 2026-12-10); recovery + fixed h50 / h16 / h8; recovery + Q seeds A–F</li>
+</ul>
+
+<div class="keep">
+<h2>2. Raw Results</h2>
+<p class="cap">Table 1. Test success rate (%): box not moved (20 episodes) and box moved 15 cm (40 episodes per method)</p>
+<table>
+<tr><th>Method</th><th class="n">Not moved<br>≤30 s</th><th class="n">Not moved<br>≤36 s</th><th class="n">Moved<br>≤30 s</th><th class="n">Moved<br>≤36 s</th><th class="n">Never lifted<br>(moved)</th><th class="n">Delivery<br>time (s)</th><th class="n">Decisions<br>before lift</th></tr>
+<tr><td>NVIDIA default (shipped GR00T, no recovery)</td><td class="n">80.0</td><td class="n">90.0</td><td class="n">0.0</td><td class="n">0.0</td><td class="n">1</td><td class="n">–</td><td class="n">–</td></tr><tr><td>Default + recovery, night 1</td><td class="n">75.0</td><td class="n">95.0</td><td class="n">70.0</td><td class="n">80.0</td><td class="n">0</td><td class="n">25.4</td><td class="n">–</td></tr><tr><td>Default + recovery, night 2 (re-run)</td><td class="n">–</td><td class="n">–</td><td class="n">72.5</td><td class="n">85.0</td><td class="n">1</td><td class="n">25.4</td><td class="n">–</td></tr><tr class="sum"><td>Default + recovery (both nights, 80 ep)*</td><td class="n">75.0</td><td class="n">95.0</td><td class="n">71.3</td><td class="n"><b>82.5</b></td><td class="n">1</td><td class="n">25.4</td><td class="n">–</td></tr><tr><td>Recovery + fixed h50</td><td class="n">40.0</td><td class="n">45.0</td><td class="n">47.5</td><td class="n">75.0</td><td class="n">0</td><td class="n">27.7</td><td class="n">6</td></tr><tr><td>Recovery + fixed h16</td><td class="n">–</td><td class="n">–</td><td class="n">45.0</td><td class="n">72.5</td><td class="n">2</td><td class="n">28.8</td><td class="n">15</td></tr><tr><td>Recovery + fixed h8</td><td class="n">–</td><td class="n">–</td><td class="n">30.0</td><td class="n">67.5</td><td class="n">5</td><td class="n">31.0</td><td class="n">24</td></tr><tr><td>Recovery + Q seed A</td><td class="n">40.0</td><td class="n">55.0</td><td class="n">32.5</td><td class="n">47.5</td><td class="n">3</td><td class="n">27.0</td><td class="n">12</td></tr><tr><td>Recovery + Q seed B</td><td class="n">60.0</td><td class="n">90.0</td><td class="n">60.0</td><td class="n">67.5</td><td class="n">0</td><td class="n">27.1</td><td class="n">6</td></tr><tr><td>Recovery + Q seed C</td><td class="n">50.0</td><td class="n">70.0</td><td class="n">50.0</td><td class="n">67.5</td><td class="n">1</td><td class="n">28.0</td><td class="n">9</td></tr><tr><td>Recovery + Q seed D</td><td class="n">55.0</td><td class="n">70.0</td><td class="n">50.0</td><td class="n">60.0</td><td class="n">4</td><td class="n">25.9</td><td class="n">8</td></tr><tr><td>Recovery + Q seed E</td><td class="n">55.0</td><td class="n">80.0</td><td class="n">55.0</td><td class="n">72.5</td><td class="n">0</td><td class="n">26.6</td><td class="n">7</td></tr><tr><td>Recovery + Q seed F</td><td class="n">75.0</td><td class="n">90.0</td><td class="n">55.0</td><td class="n">72.5</td><td class="n">2</td><td class="n">26.3</td><td class="n">7</td></tr><tr class="sum"><td>Q mean (6 seeds, 240 ep)*</td><td class="n">55.8</td><td class="n">75.8</td><td class="n">50.4</td><td class="n">64.6</td><td class="n">10</td><td class="n">26.7</td><td class="n">7</td></tr>
+</table>
+<p class="note">* Both-nights row pools the two default + recovery runs (80 moved-box episodes; its box-not-moved run is night 1 only). The Q mean row is the average of the six seed rows (equal to pooling their 240 episodes). "–" = not run or not applicable. Delivery time = median over delivered moved-box episodes. Decisions = median scheduler decisions per moved-box episode before the lift.</p>
+</div>
+<div class="keep">
+<p class="cap">Table 2. Effect of the re-plan interval h (fixed h, no training; box moved, 40 episodes each)</p>
+<table>
+<tr><th>h</th><th class="n">≤30 s (%)</th><th class="n">≤36 s (%)</th><th class="n">Drops /<br>time-outs</th><th class="n">Never<br>lifted</th><th class="n">Lift after<br>hand-back (s)</th><th class="n">Delivery<br>time (s)</th><th class="n">Carry to<br>bin (s)</th><th class="n">Decisions<br>before lift</th></tr>
+<tr><td>Default + recovery (NVIDIA timing, 80 ep)</td><td class="n">71.3</td><td class="n">82.5</td><td class="n">4 / 10</td><td class="n">1</td><td class="n">3.0</td><td class="n">25.4</td><td class="n">19.4</td><td class="n">–</td></tr><tr><td>h50 (use the whole plan)</td><td class="n">47.5</td><td class="n">75.0</td><td class="n">3 / 7</td><td class="n">0</td><td class="n">3.4</td><td class="n">27.7</td><td class="n">21.2</td><td class="n">6</td></tr><tr><td>h16</td><td class="n">45.0</td><td class="n">72.5</td><td class="n">3 / 8</td><td class="n">2</td><td class="n">3.8</td><td class="n">28.8</td><td class="n">19.9</td><td class="n">15</td></tr><tr><td>h8</td><td class="n">30.0</td><td class="n">67.5</td><td class="n">2 / 11</td><td class="n">5</td><td class="n">3.2</td><td class="n">31.0</td><td class="n">23.9</td><td class="n">24</td></tr>
+</table>
+<p class="note">Times are medians. The h8 "never lifted" robots are all 5 on test seed 1003: after the recovery they stood in front of the box for the whole episode (about 205 plan switches each).</p>
+</div>
+<div class="keep">
+<p class="cap">Table 3. What each trained scheduler chose (box moved, after the hand-back) and how it did</p>
+<table>
+<tr><th>Scheduler</th><th class="n">Share of decisions<br>h8 / h16 / h50 (%)</th><th class="n">≤30 s (%)</th><th class="n">≤36 s (%)</th><th class="n">Never lifted</th></tr>
+<tr><td>Q seed F</td><td class="n">3 / 10 / 87</td><td class="n">55.0</td><td class="n">72.5</td><td class="n">2</td></tr><tr><td>Q seed B</td><td class="n">10 / 7 / 84</td><td class="n">60.0</td><td class="n">67.5</td><td class="n">0</td></tr><tr><td>Q seed D</td><td class="n">13 / 32 / 55</td><td class="n">50.0</td><td class="n">60.0</td><td class="n">4</td></tr><tr><td>Q seed E</td><td class="n">17 / 41 / 42</td><td class="n">55.0</td><td class="n">72.5</td><td class="n">0</td></tr><tr><td>Q seed C</td><td class="n">25 / 36 / 39</td><td class="n">50.0</td><td class="n">67.5</td><td class="n">1</td></tr><tr><td>Q seed A</td><td class="n">24 / 38 / 38</td><td class="n">32.5</td><td class="n">47.5</td><td class="n">3</td></tr>
+</table>
+</div>
+<div class="keep">
+<p class="cap">Table 4. (Reference) The 240 test episodes of the trained schedulers, grouped by what was chosen in each episode</p>
+<table>
+<tr><th>Episodes in which the scheduler…</th><th class="n">Episodes</th><th class="n">≤30 s (%)</th><th class="n">≤36 s (%)</th><th class="n">Never lifted</th></tr>
+<tr><td>Mostly chose h50 (whole plans)</td><td class="n">177</td><td class="n">56.5</td><td class="n">68.9</td><td class="n">7</td></tr><tr><td>Mostly chose h16</td><td class="n">53</td><td class="n">30.2</td><td class="n">50.9</td><td class="n">1</td></tr><tr><td>Mostly chose h8</td><td class="n">10</td><td class="n">50.0</td><td class="n">60.0</td><td class="n">2</td></tr><tr><td>Chose h8 never</td><td class="n">156</td><td class="n">55.1</td><td class="n">70.5</td><td class="n">1</td></tr><tr><td>Chose h8 in under 30% of decisions</td><td class="n">54</td><td class="n">44.4</td><td class="n">53.7</td><td class="n">5</td></tr><tr><td>Chose h8 in 30% or more of decisions</td><td class="n">30</td><td class="n">36.7</td><td class="n">53.3</td><td class="n">4</td></tr>
+</table>
+<p class="note">Association only: the schedulers chose short intervals more often when the approach was already taking long (more than 3 s after the hand-back). Table 2 is the controlled comparison.</p>
+</div>
+
+<div class="keep"><h2>3. Comparison with Baselines</h2>
+<div class="fig"><img src="report_figures/fig1_success.svg"></div></div>
+<p class="figcap">Figure 1. Success rate with the box moved 15 cm (n = 40 per method; 80 for default + recovery, 240 for the Q mean). Filled dot = within 36 s with its 95% Wilson interval; open dot = within 30 s. Black = NVIDIA baselines, blue = fixed h, orange = learned Q scheduler; further right is better.</p>
+<div class="fig keep"><img src="report_figures/fig2_conditions.svg"></div>
+<p class="figcap">Figure 2. Success within 36 s by condition (box not moved: n = 20; box moved: n = 40, 80 for default + recovery). Numbers are the moved-box success rates. Box-not-moved runs were not done for h16 and h8.</p>
+<div class="fig keep"><img src="report_figures/fig3_interval.svg"></div>
+<p class="figcap">Figure 3. Effect of the fixed re-plan interval h with the recovery (box moved, n = 40 per bar). Dashed lines: default + recovery, which uses whole plans with no plan delay (n = 80).</p>
+
+<h2>4. Interpretation</h2>
+<ol>
+<li><b>The recovery step is what fixes the moved box.</b> NVIDIA's default delivers 0.0% with the box moved; with our recovery it delivers 82.5% within 36 s and 71.3% within 30 s. The two nights agree (80.0% and 85.0%).</li>
+<li><b>The learned Q scheduler does not add to it.</b> Pooled Q (155/240, 64.6%) vs default + recovery (66/80, 82.5%): Fisher exact p = 0.003 (within 30 s: 50.4% vs 71.3%, p = 0.001). No seed beats it; the best, seed F, reaches 72.5%.</li>
+<li><b>Training learned nothing beyond "use the whole plan".</b> With the same plan timing, fixed h50 reaches 75.0% against 64.6% for pooled Q (p = 0.21). The two seeds that mostly kept whole plans (B, F) were among the best, while seed A, which chose h8 most often late in the approach, was the worst (47.5%).</li>
+<li><b>Shorter intervals never helped.</b> Within 30 s: 47.5% (h50) → 45.0% (h16) → 30.0% (h8); within 36 s: 75.0% → 72.5% → 67.5%. h8 can freeze the robot (5/40 never lifted the box) and is the slowest (median delivery 31.0 s vs 27.7 s). h16 behaves like h50.</li>
+<li><b>Plan delay matters more than the interval.</b> h50 with plans arriving 120 ms late vs default + recovery (no delay): 47.5% vs 71.3% within 30 s (p = 0.016) but 75.0% vs 82.5% within 36 s (p = 0.34): the delay slows the carry (median 21.2 s vs 19.4 s) rather than causing failures. With the box not moved, it often ends with the robot holding the box at the bin without releasing it.</li>
+<li><b>Statistical caution.</b> With n = 40 a success rate is uncertain by about ±12–15 points (95%), so the differences between h50, h16 and h8 are not significant (h8 vs h50: p = 0.17 within 30 s, 0.62 within 36 s). What is clear is that the recovery is needed, and that the trained schedulers fall below default + recovery.</li>
+<li><b>Why Q did not help (hypotheses).</b> The scheduler acts only between the hand-back and the lift (median 3.3 s, about 7 decisions per episode), while 13 of the 14 default + recovery failures happen after the lift, where it always uses h50. The reward is noisy and mostly binary, with 100–120 training episodes for 108 Q-values, and the six seeds learned six different rules (Table 3).</li>
+</ol>
+<h3>Limitations</h3>
+<ul>
+<li>40 moved-box episodes per method gives wide 95% intervals (±12–15 pp); box-not-moved runs have 20 episodes, and none were done for h16 and h8. One task, one policy (GR00T N1.6), one disturbance (15 cm sideways at 0.5 s).</li>
+<li>The recovery reads the box and robot positions from the simulator, and "box lifted" is also read from it; a real robot would need a camera-based box tracker.</li>
+<li>The moved box is a teleport, not a real push. Training was cut to 100–120 episodes per seed to finish overnight; early checks after 40–50 episodes looked the same.</li>
+<li>The NVIDIA default and night-1 default + recovery runs are from 2026-12-09 with the same code, seeds and time limit; the re-run on 2026-12-10 agrees.</li>
+<li>Setup B (LIBERO + pi0.5) differs in robot, task and VLA, so the two setups are not compared directly.</li>
+</ul>
+</body></html>

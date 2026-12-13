@@ -1,0 +1,3 @@
+# GPU 30764679 (port 6489): real-sim smoke test of the scheduler, then the fixed-50 reference (= keep-only + recovery)
+ssmoke
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval fixsched50 fix50

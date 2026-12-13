@@ -1,0 +1,10 @@
+# GPU 30764679: early result (scheduler C after ~half its training), then box-not-moved evals of E and F, then a 5-robot video of A
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_q679_seval_fixsched50_fix50_*.log
+CP train_C/qtable.npz snap_C_early.npz
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval qsched qsC_early snap_C_early.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainE_*.log
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsE_nom train_E/qtable.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainF_*.log
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsF_nom train_F/qtable.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainA_*.log
+VIDEO_ENVS=5 FILM_ENVS=0,1,2,3,4 VIDEO_BATCHES=1 SEED0=1000 svideo qsA_video train_A/qtable.npz

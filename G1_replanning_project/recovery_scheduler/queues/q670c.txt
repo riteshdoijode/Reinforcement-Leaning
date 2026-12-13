@@ -1,0 +1,4 @@
+# 670 (03:10 relaunch after the log-name bug): test A on moved seeds 1000-1007, then E on 1004-1007
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval qsched qsA train_A/qtable.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainE_*.log
+CONDS=push EVAL_BATCHES=4 SEED0=1004 seval qsched qsE_s1004 train_E/qtable.npz

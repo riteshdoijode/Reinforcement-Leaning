@@ -1,0 +1,4 @@
+# 671: box-not-moved test of fixed-50 (same timing as ours), then box-not-moved test of F
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval fixsched50 fix50_nom
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainF_*.log
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsF_nom train_F/qtable.npz

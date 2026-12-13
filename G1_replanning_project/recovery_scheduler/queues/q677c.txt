@@ -1,0 +1,4 @@
+# 677: box-not-moved tests of A and B (seeds 1000-1003)
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsA_nom train_A/qtable.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainB_*.log
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsB_nom train_B/qtable.npz

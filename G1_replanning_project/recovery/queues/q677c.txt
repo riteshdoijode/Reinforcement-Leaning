@@ -1,0 +1,2 @@
+# GPU 30764677 (port 6471), relaunch after the 'rec' name clash fix (21:36)
+CONDS=nominal,push EVAL_BATCHES=4 base keeponly base36_keeponly

@@ -1,0 +1,4 @@
+# 673: test C on moved seeds 1000-1007, then F on 1004-1007
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval qsched qsC train_C/qtable.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainF_*.log
+CONDS=push EVAL_BATCHES=4 SEED0=1004 seval qsched qsF_s1004 train_F/qtable.npz

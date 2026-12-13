@@ -1,0 +1,8 @@
+# GPU 30764677: early result (scheduler A after ~half its training) on moved seeds 1000-1007, then box-not-moved evals of A and B
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_fix8_*.log
+CP train_A/qtable.npz snap_A_early.npz
+CONDS=push EVAL_BATCHES=8 SEED0=1000 seval qsched qsA_early snap_A_early.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainA_*.log
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsA_nom train_A/qtable.npz
+WAIT /gpfs/scratch/rd3761/rl/recovery_scheduler/logs/SCH_trainB_*.log
+CONDS=nominal EVAL_BATCHES=4 SEED0=1000 seval qsched qsB_nom train_B/qtable.npz

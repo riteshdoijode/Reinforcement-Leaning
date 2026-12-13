@@ -1,0 +1,3 @@
+# GPU 30764677 (port 6471)
+VIDEO_ENVS=5 FILM_ENVS=0,1,2,3,4 VIDEO_BATCHES=2 SEED0=1000 video rec_videoA
+CONDS=nominal,push EVAL_BATCHES=4 base keeponly base36_keeponly
