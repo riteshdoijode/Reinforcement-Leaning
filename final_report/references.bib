@@ -1,0 +1,31 @@
+% references.bib — final report (2026-12-17). Status: [V]=arXiv/title checked 12-17, [V*]=title+number checked, only first author known (fill "and others" before submit)
+% ===== Core: model / benchmark / baseline =====
+@inproceedings{black2025rtc, author={Black, Kevin and Galliker, Manuel Y. and Levine, Sergey}, title={Real-Time Execution of Action Chunking Flow Policies}, booktitle={Advances in Neural Information Processing Systems (NeurIPS)}, year={2025}, note={arXiv:2506.07339}} % [V]
+@article{shukor2025smolvla, author={Shukor, Mustafa and others}, title={{SmolVLA}: A Vision-Language-Action Model for Affordable and Efficient Robotics}, journal={arXiv preprint arXiv:2506.01844}, year={2025}} % [V]
+@inproceedings{liu2023libero, author={Liu, Bo and Zhu, Yifeng and Gao, Chongkai and Feng, Yihao and Liu, Qiang and Zhu, Yuke and Stone, Peter}, title={{LIBERO}: Benchmarking Knowledge Transfer for Lifelong Robot Learning}, booktitle={NeurIPS Datasets and Benchmarks Track}, year={2023}, note={arXiv:2306.03310}}
+@misc{cadene2024lerobot, author={Cadene, Remi and others}, title={{LeRobot}: State-of-the-art Machine Learning for Real-World Robotics in Pytorch}, howpublished={\url{https://github.com/huggingface/lerobot}}, year={2024}, note={commit 56d1c5b}}
+% ===== Theory tools (section 4) =====
+@article{russo2016info, author={Russo, Daniel and Van Roy, Benjamin}, title={An Information-Theoretic Analysis of Thompson Sampling}, journal={Journal of Machine Learning Research}, volume={17}, number={68}, pages={1--30}, year={2016}}
+@article{howard1966, author={Howard, Ronald A.}, title={Information Value Theory}, journal={IEEE Transactions on Systems Science and Cybernetics}, volume={2}, number={1}, pages={22--26}, year={1966}}
+@book{cover2006, author={Cover, Thomas M. and Thomas, Joy A.}, title={Elements of Information Theory}, edition={2nd}, publisher={Wiley}, year={2006}} % Pinsker, Jensen, MI
+@article{paninski2003, author={Paninski, Liam}, title={Estimation of Entropy and Mutual Information}, journal={Neural Computation}, volume={15}, number={6}, pages={1191--1253}, year={2003}} % Miller-Madow bias
+@article{hoeffding1963, author={Hoeffding, Wassily}, title={Probability Inequalities for Sums of Bounded Random Variables}, journal={Journal of the American Statistical Association}, volume={58}, number={301}, pages={13--30}, year={1963}}
+@article{soleymani2022voi, author={Soleymani, Touraj and Baras, John S. and Hirche, Sandra}, title={Value of Information in Feedback Control: Quantification}, journal={IEEE Transactions on Automatic Control}, year={2022}, note={arXiv:1812.07534}} % [V]
+@inproceedings{khojasteh2017timing, author={Khojasteh, Mohammad Javad and Tallapragada, Pavankumar and Cort{\'e}s, Jorge and Franceschetti, Massimo}, title={The Value of Timing Information in Event-Triggered Control}, note={arXiv:1609.09594}, year={2016}} % [V] venue: check
+% ===== Related work: adaptive horizon / when to re-query =====
+@article{li2026reactive, author={Li and others}, title={What Makes a {VLA} Reactive? A Study of Execution Strategies for Dynamic Manipulation}, journal={arXiv preprint arXiv:2611.15491}, year={2026}, note={CoRL 2026}} % [V*]
+@article{wu2026react, author={Wu and others}, title={React When You Need To}, journal={arXiv preprint arXiv:2609.22587}, year={2026}} % full title: check
+@article{zhao2026dehp, author={Zhao and others}, title={Dynamic Execution Horizon Prediction for Chunk-based Robot Policies}, journal={arXiv preprint arXiv:2606.11408}, year={2026}} % [V*]
+@article{kim2026pav, author={Kim and others}, title={{PAV}}, journal={arXiv preprint arXiv:2610.21434}, year={2026}} % full title: check
+@article{wang2026autohorizon, author={Wang and others}, title={{VLA} Knows Its Limits: Adaptive Execution Horizons for Robot Policies}, journal={arXiv preprint arXiv:2602.21445}, year={2026}} % [V*]
+@article{wang2026igac, author={Wang and others}, title={How Far Next: Interaction-Guided Adaptive Action Chunking for Vision-Language-Action Policies}, journal={arXiv preprint arXiv:2612.16123}, year={2026}} % [V*]
+@article{zhu2026seer, author={Zhu and Zhang}, title={{SEER}: State-Estimated Event-Triggered Replanning for Frozen Robot Foundation Models}, journal={arXiv preprint arXiv:2612.09158}, year={2026}} % [V*]
+@article{zhu2026yield, author={Zhu and others}, title={Knowing When to Yield: An Anatomy of Runtime Failure Alarms for Chunked Diffusion Policies}, journal={arXiv preprint arXiv:2612.02664}, year={2026}, note={AAAI 2027}} % [V*]
+@article{ahmedt2026rescue, author={Ahmedt-Aristizabal and others}, title={{RESCUE}: Is This Alarm Worth Acting On? Counterfactual Evaluation of {VLA} Runtime Monitors}, journal={arXiv preprint arXiv:2610.13516}, year={2026}} % [V*]
+@article{li2026egooddball, author={Li and others}, title={{EgoOddball}: Watching or Waiting? Auditing Early Warning in Robot Failure Detection}, journal={arXiv preprint arXiv:2611.38981}, year={2026}} % [V*]
+@article{zhang2026pushing, author={Zhang and others}, title={Replanning in Planar Pushing with Learned Dynamics: Frequency, Timing, and Search Effort}, journal={arXiv preprint arXiv:2611.38568}, year={2026}} % [V*]
+@misc{musavi2026replan, author={Musavi and others}, title={When Should a Robot Replan? Regret-Guided Update Scheduling}, note={UIUC preprint, CoRL 2026 (acceptance unverified)}, year={2026}}
+% ===== Theorem 2 (empirical-best-arm argument) =====
+@inproceedings{evendar2002pac, author={Even-Dar, Eyal and Mannor, Shie and Mansour, Yishay}, title={{PAC} Bounds for Multi-armed Bandit and {Markov} Decision Processes}, booktitle={Proceedings of the 15th Annual Conference on Computational Learning Theory (COLT)}, pages={255--270}, year={2002}}
+@book{lattimore2020bandit, author={Lattimore, Tor and Szepesv{\'a}ri, Csaba}, title={Bandit Algorithms}, publisher={Cambridge University Press}, year={2020}}
+@article{kaplan1958, author={Kaplan, Edward L. and Meier, Paul}, title={Nonparametric Estimation from Incomplete Observations}, journal={Journal of the American Statistical Association}, volume={53}, number={282}, pages={457--481}, year={1958}}
